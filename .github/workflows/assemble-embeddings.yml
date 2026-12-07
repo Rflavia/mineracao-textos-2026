@@ -1,0 +1,22 @@
+name: Assemble embeddings
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'dados/embeddings.npy.part*'
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct and verify embeddings
+        run: |
+          cat dados/embeddings.npy.part00 dados/embeddings.npy.part01 dados/embeddings.npy.part02 > dados/embeddings.npy
+          echo "2bf84340fe710bea2b1d6beebed2386b6a62c9480f2a66ace017a2922c441c2c  dados/embeddings.npy" | sha256sum -c -
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dados/embeddings.npy
+          git commit -m "Reconstrói embeddings originais"
+          git push
